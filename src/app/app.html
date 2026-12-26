@@ -1,0 +1,60 @@
+<main>
+  <h1>Task Management</h1>
+
+  <form (submit)="create(); $event.preventDefault()">
+    <input [value]="title" (input)="title = $any($event.target).value"
+      placeholder="New task title" />
+    <select [value]="userId" (change)="setCreateUser($event)">
+      <option [value]="0">Select user</option>
+      @for (user of users(); track user.id) {
+        <option [value]="user.id">{{ user.name }}</option>
+      }
+    </select>
+    <select [value]="status" (change)="setCreateStatus($event)">
+      <option value="pending">Pending</option>
+      <option value="completed">Completed</option>
+    </select>
+    <button type="submit">Add</button>
+  </form>
+
+  <section class="filters">
+    <input placeholder="Search title" (input)="search($event)" />
+    <select (change)="filterStatus($event)">
+      <option value="all">All statuses</option>
+      <option value="pending">Pending</option>
+      <option value="completed">Completed</option>
+    </select>
+    <select (change)="filterUser($event)">
+      <option value="">All users</option>
+      @for (user of users(); track user.id) {
+        <option [value]="user.id">{{ user.name }}</option>
+      }
+    </select>
+  </section>
+
+  @if (loading()) { <p>Loading...</p> }
+  @if (error()) { <p class="error">{{ error() }}</p> }
+
+  <ul>
+    @for (todo of todos(); track todo.id) {
+      <li>
+        @if (editingId() === todo.id) {
+          <input [value]="editTitle" (input)="editTitle = $any($event.target).value" />
+          <select [value]="editStatus" (change)="editStatus = $any($event.target).value">
+            <option value="pending">Pending</option>
+            <option value="completed">Completed</option>
+          </select>
+          <button (click)="save(todo.id)">Save</button>
+        } @else {
+          <button class="task" (click)="toggle(todo)">
+            {{ todo.status === 'completed' ? 'Done' : 'Pending' }} - {{ todo.title }}
+          </button>
+          <button (click)="edit(todo)">Edit</button>
+        }
+        <button (click)="remove(todo.id)">Delete</button>
+      </li>
+    } @empty {
+      <li>No tasks found</li>
+    }
+  </ul>
+</main>
